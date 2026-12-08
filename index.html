@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crónicas del Dúo - Temporada 3</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            /* TEMA 1: ESTILO LUNAR (Morado cósmico, rosa y dorado) */
+            --bg-gradient: radial-gradient(circle at top, #3b1847 0%, #160a24 55%, #090410 100%);
+            --card-bg: rgba(42, 18, 56, 0.85);
+            --gold: #ffd166;
+            --accent-primary: #ff6b9d;
+            --accent-secondary: #c77dff;
+            --border-glow: rgba(255, 107, 157, 0.45);
+            --text-light: #fff0f5;
+        }
+
+        body.theme-soul {
+            /* TEMA 2: SOCIEDAD DE ALMAS (Negro profundo, cian espiritual y naranja Reiatsu) */
+            --bg-gradient: radial-gradient(circle at top, #0a2538 0%, #061019 55%, #020508 100%);
+            --card-bg: rgba(10, 24, 38, 0.88);
+            --gold: #00f5d4;
+            --accent-primary: #ff7b00;
+            --accent-secondary: #00bbf9;
+            --border-glow: rgba(0, 187, 249, 0.45);
+            --text-light: #e0fbfc;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            color: var(--text-light);
+            min-height: 100vh;
+            overflow-x: hidden;
+            padding-bottom: 85px;
+            position: relative;
+            transition: background 0.5s ease, color 0.4s ease;
+        }
+
+        #particles-canvas {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        #start-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(11, 13, 23, 0.97);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            text-align: center;
+            padding: 20px;
+            transition: opacity 0.6s ease;
+        }
+
+        .btn-start {
+            margin-top: 20px;
+            padding: 15px 35px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #0b0d17;
+            background: linear-gradient(45deg, var(--gold), var(--accent-secondary));
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 0 20px var(--border-glow);
+            transition: transform 0.2s;
+        }
+
+        .btn-start:hover { transform: scale(1.05); }
+
+        #music-control {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--card-bg);
+            border: 1px solid var(--gold);
+            color: var(--gold);
+            padding: 10px 16px;
+            border-radius: 30px;
+            cursor: pointer;
+            z-index: 900;
+            font-size: 0.85rem;
+            backdrop-filter: blur(8px);
+        }
+
+        .container {
+            max-width: 780px;
+            margin: 0 auto;
+            padding: 25px 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 22px;
+        }
+
+        .badge {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid var(--gold);
+            color: var(--gold);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        h1 {
+            font-family: 'Cinzel', serif;
+            font-size: 2rem;
+            background: linear-gradient(to right, var(--accent-primary), var(--gold), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+        }
+
+        .theme-switcher {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .theme-btn {
+            background: var(--card-bg);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: var(--text-light);
+            padding: 7px 16px;
+            border-radius: 20px;
+            font-size: 0.82rem;
+            cursor: pointer;
+            transition: 0.25s;
+        }
+
+        .theme-btn.active {
+            border-color: var(--gold);
+            color: var(--gold);
+            font-weight: 700;
+            box-shadow: 0 0 12px var(--border-glow);
+        }
+
+        .duo-avatars {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            margin: 20px 0 30px;
+            flex-wrap: wrap;
+        }
+
+        .player-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-glow);
+            border-radius: 15px;
+            padding: 15px 20px;
+            text-align: center;
+            width: 165px;
+            backdrop-filter: blur(6px);
+        }
+
+        .player-card.jazmin { border-top: 3px solid var(--accent-primary); }
+        .player-card.tonycito { border-top: 3px solid var(--accent-secondary); }
+
+        .emoji-avatar { font-size: 2.2rem; display: block; margin-bottom: 5px; }
+        .player-name { font-weight: 800; font-size: 1rem; }
+        .player-alias { font-size: 0.75rem; opacity: 0.85; }
+        .player-role-tag {
+            display: inline-block;
+            margin-top: 6px;
+            font-size: 0.7rem;
+            padding: 2px 8px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--gold);
+        }
+
+        .synergy-box {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 18px;
+            border: 1px solid var(--border-glow);
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 12px;
+        }
+
+        .synergy-pill {
+            background: rgba(0, 0, 0, 0.35);
+            padding: 12px 14px;
+            border-radius: 12px;
+            border-left: 3px solid var(--gold);
+        }
+
+        .synergy-pill strong {
+            display: block;
+            font-size: 0.88rem;
+            color: var(--gold);
+            margin-bottom: 4px;
+        }
+
+        .synergy-pill span {
+            font-size: 0.82rem;
+            opacity: 0.92;
+        }
+
+        .section-title {
+            font-size: 1.25rem;
+            margin: 32px 0 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--gold);
+        }
+
+        .levels-grid {
+            display: grid;
+            gap: 16px;
+        }
+
+        .level-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-glow);
+            border-radius: 15px;
+            padding: 18px;
+            cursor: pointer;
+            transition: border-color 0.3s ease;
+            backdrop-filter: blur(6px);
+        }
+
+        .level-card:hover { border-color: var(--gold); }
+
+        .level-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+        }
+
+        .level-content {
+            display: none;
+            opacity: 0.94;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            margin-top: 14px;
+            padding-top: 14px;
+            border-top: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .level-card.active .level-content {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .mes3-box {
+            background: var(--card-bg);
+            border: 1px solid var(--gold);
+            border-radius: 18px;
+            padding: 20px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.35);
+            backdrop-filter: blur(6px);
+        }
+
+        .category-tabs {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin: 15px 0;
+        }
+
+        .tab-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            color: var(--text-light);
+            padding: 8px 14px;
+            border-radius: 25px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .tab-btn:hover { border-color: var(--gold); }
+
+        .tab-btn.active {
+            background: linear-gradient(45deg, var(--accent-primary), var(--gold));
+            color: #0b0d17;
+            border-color: transparent;
+        }
+
+        .category-panel {
+            display: none;
+            animation: fadeIn 0.35s ease;
+        }
+
+        .category-panel.active { display: block; }
+
+        .category-desc {
+            font-size: 0.88rem;
+            opacity: 0.9;
+            margin-bottom: 12px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .photo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .photo-thumb {
+            aspect-ratio: 1 / 1;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 2px solid var(--border-glow);
+            position: relative;
+            background: rgba(0, 0, 0, 0.45);
+            cursor: zoom-in;
+        }
+
+        .photo-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.3s ease;
+        }
+
+        .photo-thumb:hover img { transform: scale(1.08); }
+
+        .photo-hint {
+            font-size: 0.78rem;
+            color: var(--gold);
+            text-align: right;
+            margin-top: 10px;
+        }
+
+        .medals-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 12px;
+        }
+
+        .medal-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-glow);
+            border-radius: 15px;
+            padding: 16px 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .medal-card:hover, .medal-card.unlocked {
+            border-color: var(--gold);
+            transform: translateY(-3px);
+        }
+
+        .medal-icon { font-size: 2.3rem; display: block; margin-bottom: 6px; }
+        .medal-title { font-weight: 700; font-size: 0.9rem; color: var(--gold); }
+        .medal-desc { font-size: 0.78rem; opacity: 0.92; margin-top: 6px; display: none; }
+        .medal-card.unlocked .medal-desc { display: block; animation: fadeIn 0.3s ease; }
+
+        .stats-box {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 20px;
+            border: 1px solid var(--border-glow);
+        }
+
+        .stat-item { margin-bottom: 15px; }
+        .stat-item:last-child { margin-bottom: 0; }
+        .stat-label { display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 5px; }
+
+        .progress-bar {
+            height: 10px;
+            background: rgba(255, 255, 255, 0.12);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 10px;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+        }
+
+        .quiz-box {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid var(--border-glow);
+        }
+
+        .quiz-question {
+            margin-bottom: 18px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .quiz-question:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+        .quiz-q-title { font-weight: 600; font-size: 0.95rem; margin-bottom: 10px; }
+        .quiz-options { display: flex; flex-wrap: wrap; gap: 8px; }
+
+        .quiz-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: var(--text-light);
+            padding: 7px 14px;
+            border-radius: 20px;
+            font-size: 0.82rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .quiz-btn:hover, .quiz-btn.selected {
+            background: var(--accent-secondary);
+            color: #0b0d17;
+            font-weight: 600;
+            border-color: var(--accent-secondary);
+        }
+
+        .quiz-reply { font-size: 0.82rem; color: var(--gold); margin-top: 8px; font-style: italic; }
+
+        .roulette-box {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 22px;
+            text-align: center;
+            border: 1px solid var(--border-glow);
+        }
+
+        .roulette-display {
+            background: rgba(0, 0, 0, 0.45);
+            border: 2px dashed var(--accent-secondary);
+            border-radius: 12px;
+            padding: 16px;
+            margin: 15px auto;
+            max-width: 420px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--gold);
+            min-height: 58px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .spin-btn {
+            background: linear-gradient(45deg, var(--accent-primary), var(--accent-secondary));
+            color: #0b0d17;
+            border: none;
+            padding: 11px 26px;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: 0.92rem;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .spin-btn:hover { transform: scale(1.05); }
+
+        .notes-box {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid var(--border-glow);
+        }
+
+        .note-textarea {
+            width: 100%;
+            min-height: 85px;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            padding: 12px;
+            color: var(--text-light);
+            font-size: 0.9rem;
+            resize: vertical;
+            margin-top: 10px;
+        }
+
+        .save-note-btn {
+            margin-top: 10px;
+            background: var(--gold);
+            color: #0b0d17;
+            border: none;
+            padding: 9px 18px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 0.84rem;
+            cursor: pointer;
+        }
+
+        .saved-note-preview {
+            margin-top: 14px;
+            padding: 12px 14px;
+            background: rgba(255, 255, 255, 0.06);
+            border-left: 3px solid var(--gold);
+            border-radius: 8px;
+            font-size: 0.88rem;
+            color: var(--text-light);
+            white-space: pre-line;
+        }
+
+        #lightbox {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.94);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            flex-direction: column;
+        }
+
+        #lightbox img {
+            max-width: 92%;
+            max-height: 78vh;
+            border-radius: 12px;
+            border: 2px solid var(--gold);
+        }
+
+        .lightbox-controls { display: flex; gap: 20px; margin-top: 15px; align-items: center; }
+
+        .lb-btn {
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid var(--gold);
+            color: var(--text-light);
+            padding: 8px 18px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .chest-section {
+            text-align: center;
+            background: var(--card-bg);
+            border-radius: 18px;
+            padding: 25px 20px;
+            margin-top: 32px;
+            border: 1px solid var(--gold);
+        }
+
+        .chest-btn {
+            font-size: 3.5rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            transition: transform 0.3s;
+            margin: 10px 0;
+        }
+
+        .chest-btn:hover { transform: scale(1.15) rotate(5deg); }
+
+        #reward-message {
+            display: none;
+            margin-top: 15px;
+            text-align: left;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 18px;
+            border-radius: 12px;
+            line-height: 1.6;
+            font-size: 0.95rem;
+        }
+
+        .mission-options { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+
+        .mission-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid var(--accent-secondary);
+            color: var(--text-light);
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 0.82rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .mission-btn.selected, .mission-btn:hover {
+            background: var(--accent-secondary);
+            color: #0b0d17;
+            font-weight: 600;
+        }
+
+        .download-ticket-btn {
+            margin-top: 18px;
+            width: 100%;
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px solid var(--gold);
+            background: linear-gradient(90deg, rgba(255, 209, 102, 0.2), rgba(76, 201, 240, 0.2));
+            color: var(--gold);
+            font-weight: 700;
+            font-size: 0.92rem;
+            cursor: pointer;
+            transition: 0.25s;
+        }
+
+        .download-ticket-btn:hover {
+            background: var(--gold);
+            color: #0b0d17;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="particles-canvas"></canvas>
+
+    <audio id="bg-music" loop>
+        <source src="musica.mp3" type="audio/mpeg">
+    </audio>
+
+    <div id="lightbox" onclick="closeLightbox()">
+        <img id="lightbox-img" src="" alt="Recuerdo ampliado" onclick="event.stopPropagation()">
+        <div class="lightbox-controls" onclick="event.stopPropagation()">
+            <button class="lb-btn" onclick="changePhoto(-1)">⬅️ Anterior</button>
+            <span id="lb-counter" style="font-size: 0.85rem; color: var(--gold);">1 / 1</span>
+            <button class="lb-btn" onclick="changePhoto(1)">Siguiente ➡️</button>
+        </div>
+        <p style="color: #adb5bd; font-size: 0.8rem; margin-top: 10px;">Toca afuera de la foto para cerrar</p>
+    </div>
+
+    <div id="start-overlay">
+        <span class="badge">TERCER MES </span>
+        <h1>Crónicas del Dúo</h1>
+        <p style="max-width: 400px; color: #adb5bd; font-size: 0.95rem;">
+            Partidas, bakeos y nuestra historia juntos.
+        </p>
+        <button class="btn-start" onclick="startExperience()">🎮 Iniciar Partida</button>
+    </div>
+
+    <button id="music-control" onclick="toggleMusic()">🔊 Música: ON</button>
+
+    <div class="container">
+        <header>
+            <span class="badge">TEMPORADA 3 • 
+
+            </span>
+            <h1>3 Meses Siendo Dúo</h1>
+            <p style="opacity: 0.88; font-size: 0.9rem;">De jugar juntos cada día a empezar una nueva etapa como pareja</p>
+        </header>
+
+        <div class="theme-switcher">
+            <button class="theme-btn active" id="btn-theme-moon" onclick="setTheme('moon')">🌙 Estilo Lunar</button>
+            <button class="theme-btn" id="btn-theme-soul" onclick="setTheme('soul')">⚔️ Estilo Sociedad de Almas</button>
+        </div>
+
+        <div class="duo-avatars">
+            <div class="player-card jazmin">
+                <span class="emoji-avatar">🌙🧡</span>
+                <div class="player-name">Gabicita</div>
+                <div class="player-alias">Usagi / Orihime</div>
+                <span class="player-role-tag">Mi reina ✨</span>
+            </div>
+            <div style="font-size: 1.5rem; font-weight: bold; color: var(--gold);">💞 DÚO 💞</div>
+            <div class="player-card tonycito">
+                <span class="emoji-avatar">🎩⚔️</span>
+                <div class="player-name">Tonycito</div>
+                <div class="player-alias">Mamoru / Ichigo</div>
+                <span class="player-role-tag">El menso 🛡️</span>
+            </div>
+        </div>
+
+        <div class="synergy-box">
+            <div class="synergy-pill">
+                <strong>🌙 / 🎩 Conexión Especial</strong>
+                <span>De ser solo dúo en el juego a ser algo más bonito fuera de él.</span>
+            </div>
+            <div class="synergy-pill">
+                <strong>⚔️ / 🧡 Cuidándonos Siempre</strong>
+                <span>Protegiendonos en cada partida y haciendo que cada momento algo inolvidable.</span>
+            </div>
+        </div>
+
+        <h2 class="section-title">🗺️ Capítulos Anteriores (Mes 1 y Mes 2)</h2>
+        <div class="levels-grid">
+            <div class="level-card" onclick="toggleLevel(this)">
+                <div class="level-header">
+                    <span>🌙 Mes 1: El Comienzo</span>
+                    <span>➕</span>
+                </div>
+                <div class="level-content">
+                    <p>Aquí empezó todo: las primeras partidas, descubriendo lo bien que conectábamos desde el momento.</p>
+                    <div class="photo-grid" id="gallery-mes1"></div>
+                    <div class="photo-hint">🔍 Toca cualquier foto para ampliar</div>
+                </div>
+            </div>
+
+            <div class="level-card" onclick="toggleLevel(this)">
+                <div class="level-header">
+                    <span>⚔️ Mes 2: Sincronización de Almas</span>
+                    <span>➕</span>
+                </div>
+                <div class="level-content">
+                    <p>Como Ichigo y Orihime o Mamoru y Usagi, ya nos entendíamos con solo jugar, ayudandonos y riéndonos de cada jugada.</p>
+                    <div class="photo-grid" id="gallery-mes2"></div>
+                    <div class="photo-hint">🔍 Toca cualquier foto para ampliar</div>
+                </div>
+            </div>
+        </div>
+
+        <h2 class="section-title">🏆 Mes 3: Por Categorías (30 Fotos)</h2>
+        <div class="mes3-box">
+            <p style="font-size: 0.9rem; opacity: 0.92;">
+                Selecciona cada categoría para ver las capturas de este tercer mes:
+            </p>
+
+            <div class="category-tabs">
+                <button class="tab-btn active" onclick="openCategory(event, 'cat-carga')">⏳ Pantalla de Carga (11)</button>
+                <button class="tab-btn" onclick="openCategory(event, 'cat-emoji')">😄 Emojis (14)</button>
+                <button class="tab-btn" onclick="openCategory(event, 'cat-mvp')">👑 MVP de Gabi (4)</button>
+                <button class="tab-btn" onclick="openCategory(event, 'cat-perfiles')">💞 Los Dos Perfiles (1)</button>
+            </div>
+
+            <div id="cat-carga" class="category-panel active">
+                <p class="category-desc">Nuestras pantallas de carga antes de entrar a la acción.</p>
+                <div class="photo-grid" id="gallery-cat-carga"></div>
+            </div>
+
+            <div id="cat-emoji" class="category-panel">
+                <p class="category-desc">Las reacciones y emojis que siempre acompañan nuestras partidas.</p>
+                <div class="photo-grid" id="gallery-cat-emoji"></div>
+            </div>
+
+            <div id="cat-mvp" class="category-panel">
+                <p class="category-desc">Las partidas donde Gabi se lució llevándose el MVP.</p>
+                <div class="photo-grid" id="gallery-cat-mvp"></div>
+            </div>
+
+            <div id="cat-perfiles" class="category-panel">
+                <p class="category-desc">La captura de nuestros dos perfiles juntos.</p>
+                <div class="photo-grid" id="gallery-cat-perfiles"></div>
+            </div>
+
+            <div class="photo-hint">🔍 Toca cualquier foto para verla en pantalla completa</div>
+        </div>
+
+        <h2 class="section-title">🏅 Medallas del Dúo (Toca para desbloquear)</h2>
+        <div class="medals-grid">
+            <div class="medal-card" onclick="unlockMedal(this)">
+                <span class="medal-icon">🛡️</span>
+                <div class="medal-title">Protector </div>
+                <div class="medal-desc">Siempre listo para cubrirte y entrar a salvarte en cualquier momento.</div>
+            </div>
+            <div class="medal-card" onclick="unlockMedal(this)">
+                <span class="medal-icon">🌙</span>
+                <div class="medal-title">Dúo de Ensueño</div>
+                <div class="medal-desc">Conexión a la par de  Usagi & Mamoru / Ichigo & Orihime, dentro y fuera del juego.</div>
+            </div>
+            <div class="medal-card" onclick="unlockMedal(this)">
+                <span class="medal-icon">💞</span>
+                <div class="medal-title">Nuevo Capítulo</div>
+                <div class="medal-desc">Tres meses de dúo y ahora empezando esta etapa tan especial como pareja mi vida mia.</div>
+            </div>
+        </div>
+
+        <h2 class="section-title">📊 Resumen de Temporada </h2>
+        <div class="stats-box">
+            <div class="stat-item">
+                <div class="stat-label"><span>Sincronización en Partida</span><span>100%</span></div>
+                <div class="progress-bar"><div class="progress-fill" style="width: 100%;"></div></div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label"><span>Cariño & Conexión</span><span>∞ / 100</span></div>
+                <div class="progress-bar"><div class="progress-fill" style="width: 100%;"></div></div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label"><span>Rescates & Momentos Juntos</span><span>100%</span></div>
+                <div class="progress-bar"><div class="progress-fill" style="width: 100%;"></div></div>
+            </div>
+        </div>
+
+        <h2 class="section-title">🧠 Mini-Quiz del Dúo</h2>
+        <div class="quiz-box">
+            <div class="quiz-question">
+                <div class="quiz-q-title">1. Cuando vamos perdiendo la partida, ¿cuál es nuestro plan?</div>
+                <div class="quiz-options">
+                    <button class="quiz-btn" onclick="answerQuiz(this, '¡Ese es el espíritu! Juntos hasta el final 🔥')">Aguantar hasta remontar y reírnos en el camino</button>
+                    <button class="quiz-btn" onclick="answerQuiz(this, 'Jajaja clásico, lo importante es pasarla bien 😂')">Echarle la culpa al lag pero seguir jugando</button>
+                </div>
+                <div class="quiz-reply"></div>
+            </div>
+
+            <div class="quiz-question">
+                <div class="quiz-q-title">2. ¿Qué es lo que más me gusta de jugar contigo?</div>
+                <div class="quiz-options">
+                    <button class="quiz-btn" onclick="answerQuiz(this, 'Me encanta tenerte en mi equipo y en mi vida ✨')">Lo hermoso y bonito que se siente compartir el tiempo y escuchar tu voz</button>
+                    <button class="quiz-btn" onclick="answerQuiz(this, '¡Dúo invencible! 🌙💞')">Hacer equipo contigo y celebrar cada victoria</button>
+                </div>
+                <div class="quiz-reply"></div>
+            </div>
+
+            <div class="quiz-question">
+                <div class="quiz-q-title">3. ¿Qué sigue después de estos 3 meses?</div>
+                <div class="quiz-options">
+                    <button class="quiz-btn" onclick="answerQuiz(this, 'Por muchos meses más como dúo y como novios(casate conmigo) 💞')">Seguir sumando partidas, recuerdos y momentos juntos</button>
+                    <button class="quiz-btn" onclick="answerQuiz(this, '¡Que empiece el Mes 4! 🚀')">Probar cosas nuevas y disfrutar cada etapa</button>
+                </div>
+                <div class="quiz-reply"></div>
+            </div>
+        </div>
+
+        <h2 class="section-title">🎰 Ruleta para la Próxima Partida</h2>
+        <div class="roulette-box">
+            <p style="font-size: 0.88rem; opacity: 0.9;">Gira la ruleta para elegir nuestro próximo plan en el juego:</p>
+            <div class="roulette-display" id="roulette-result">Toca el botón para girar 🎯</div>
+            <button class="spin-btn" onclick="spinRoulette()">🎲 Girar Ruleta</button>
+        </div>
+
+        <h2 class="section-title">✍️ Nuestra Nota del Mes 3</h2>
+        <div class="notes-box">
+            <p style="font-size: 0.88rem; opacity: 0.9;">Escribe una dedicatoria o recuerdo especial para guardar aquí:</p>
+            <textarea id="duo-note-input" class="note-textarea" placeholder="Ej. ¡Qué bonito es empezar este capítulo contigo!"></textarea>
+            <button class="save-note-btn" onclick="saveDuoNote()">💾 Guardar Nota</button>
+            <div id="saved-note-display" class="saved-note-preview" style="display: none;"></div>
+        </div>
+
+        <div class="chest-section">
+            <h3 style="color: var(--gold);">🎁 Recompensa del Tercer Mes</h3>
+            <p style="font-size: 0.85rem; opacity: 0.85;">Toca el cofre para abrir tu mensaje especial y tu pase conmemorativo</p>
+            <button class="chest-btn" onclick="openChest()">🧰</button>
+
+            <div id="reward-message">
+                <p><strong>¡Feliz tercer mes de dúos, Jazmín! 🎉💞</strong></p>
+                <p style="margin-top: 8px;">
+                    Quería hacerte este detalle por estos tres meses juntos y por lo especial que es tenerte ahora como mi novia. Gracias por cada partida, por las risas y por hacer que todo sea tan bonito a tu lado. ¡Vamos por muchos meses más!
+                </p>
+                <p style="margin-top: 8px; color: var(--accent-secondary); font-weight: 600;">— Con mucho cariño, Tonycito.</p>
+
+                <div style="margin-top: 15px; border-top: 1px solid rgba(255,255,255,0.12); padding-top: 12px;">
+                    <p style="font-size: 0.85rem; color: var(--gold);">🎯 Elige nuestra próxima misión para el Mes 4:</p>
+                    <div class="mission-options">
+                        <button class="mission-btn" onclick="selectMission(this)">🔥 Subir de rango juntos</button>
+                        <button class="mission-btn" onclick="selectMission(this)">🎭 Probar dúos nuevos</button>
+                        <button class="mission-btn" onclick="selectMission(this)">💞 Noche de partidas & charla</button>
+                    </div>
+                    <p id="mission-feedback" style="font-size: 0.82rem; color: var(--accent-primary); margin-top: 8px;"></p>
+                </div>
+
+                <button class="download-ticket-btn" onclick="downloadDuoTicket()">
+                    🎟️ Descargar Ticket Oficial "3 Meses de Dúo"
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <canvas id="ticket-canvas" width="800" height="420" style="display: none;"></canvas>
+
+    <script>
+        const galeriaConfig = {
+            'gallery-mes1': [
+                'fotos/m1_1.jpg', 'fotos/m1_2.jpg', 'fotos/m1_3.jpg'
+            ],
+            'gallery-mes2': [
+                'fotos/m2_1.jpg', 'fotos/m2_2.jpg', 'fotos/m2_3.jpg'
+            ],
+            'gallery-cat-carga': [
+                'fotos/1.jpg', 'fotos/2.jpg', 'fotos/3.jpg', 'fotos/4.jpg',
+                'fotos/5.jpg', 'fotos/6.jpg', 'fotos/7.jpg', 'fotos/8.jpg',
+                'fotos/9.jpg', 'fotos/10.jpg', 'fotos/11.jpg'
+            ],
+            'gallery-cat-emoji': [
+                'fotos/12.jpg', 'fotos/13.jpg', 'fotos/14.jpg', 'fotos/15.jpg',
+                'fotos/16.jpg', 'fotos/17.jpg', 'fotos/18.jpg', 'fotos/19.jpg',
+                'fotos/20.jpg', 'fotos/21.jpg', 'fotos/22.jpg', 'fotos/23.jpg',
+                'fotos/24.jpg', 'fotos/25.jpg'
+            ],
+            'gallery-cat-mvp': [
+                'fotos/26.jpg', 'fotos/27.jpg', 'fotos/28.jpg', 'fotos/29.jpg'
+            ],
+            'gallery-cat-perfiles': [
+                'fotos/30.jpg'
+            ]
+        };
+
+        let todasLasFotos = [];
+        let indiceActual = 0;
+
+        Object.entries(galeriaConfig).forEach(([contenedorId, lista]) => {
+            const contenedor = document.getElementById(contenedorId);
+            lista.forEach((ruta) => {
+                const indexGlobal = todasLasFotos.length;
+                todasLasFotos.push(ruta);
+
+                const div = document.createElement('div');
+                div.className = 'photo-thumb';
+                div.onclick = (e) => {
+                    e.stopPropagation();
+                    openLightbox(indexGlobal);
+                };
+
+                const img = document.createElement('img');
+                img.src = ruta;
+                img.alt = 'Recuerdo del dúo';
+                img.loading = 'lazy';
+
+                div.appendChild(img);
+                contenedor.appendChild(div);
+            });
+        });
+
+        let currentThemeColors = ['#ffd166', '#ff6b9d', '#c77dff'];
+
+        function setTheme(mode) {
+            const isSoul = mode === 'soul';
+            document.body.classList.toggle('theme-soul', isSoul);
+            document.getElementById('btn-theme-moon').classList.toggle('active', !isSoul);
+            document.getElementById('btn-theme-soul').classList.toggle('active', isSoul);
+
+            currentThemeColors = isSoul
+                ? ['#00bbf9', '#ff7b00', '#ffffff']
+                : ['#ffd166', '#ff6b9d', '#c77dff'];
+
+            particles.forEach(p => {
+                p.color = currentThemeColors[Math.floor(Math.random() * currentThemeColors.length)];
+            });
+        }
+
+        function openCategory(evt, categoryId) {
+            document.querySelectorAll('.category-panel').forEach(panel => panel.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(categoryId).classList.add('active');
+            evt.currentTarget.classList.add('active');
+        }
+
+        function openLightbox(index) {
+            indiceActual = index;
+            actualizarLightbox();
+            document.getElementById('lightbox').style.display = 'flex';
+        }
+
+        function actualizarLightbox() {
+            document.getElementById('lightbox-img').src = todasLasFotos[indiceActual];
+            document.getElementById('lb-counter').textContent = `${indiceActual + 1} / ${todasLasFotos.length}`;
+        }
+
+        function changePhoto(direccion) {
+            indiceActual = (indiceActual + direccion + todasLasFotos.length) % todasLasFotos.length;
+            actualizarLightbox();
+        }
+
+        function closeLightbox() {
+            document.getElementById('lightbox').style.display = 'none';
+        }
+
+        const music = document.getElementById('bg-music');
+        const musicBtn = document.getElementById('music-control');
+        let isPlaying = false;
+
+        function startExperience() {
+            document.getElementById('start-overlay').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('start-overlay').style.display = 'none';
+            }, 600);
+
+            music.play().then(() => {
+                isPlaying = true;
+                musicBtn.textContent = '🔊 Música: ON';
+            }).catch(() => {
+                musicBtn.textContent = '🔇 Tocar para música';
+            });
+        }
+
+        function toggleMusic() {
+            if (isPlaying) {
+                music.pause();
+                isPlaying = false;
+                musicBtn.textContent = '🔇 Música: OFF';
+            } else {
+                music.play();
+                isPlaying = true;
+                musicBtn.textContent = '🔊 Música: ON';
+            }
+        }
+
+        function toggleLevel(card) {
+            card.classList.toggle('active');
+            const icon = card.querySelector('.level-header span:last-child');
+            icon.textContent = card.classList.contains('active') ? '➖' : '➕';
+        }
+
+        function unlockMedal(card) {
+            if (!card.classList.contains('unlocked')) {
+                card.classList.add('unlocked');
+                confetti({ particleCount: 30, spread: 50, origin: { y: 0.7 } });
+            }
+        }
+
+        function answerQuiz(btn, replyText) {
+            const parent = btn.closest('.quiz-question');
+            parent.querySelectorAll('.quiz-btn').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+            parent.querySelector('.quiz-reply').textContent = replyText;
+        }
+
+        const retosRuleta = [
+            "🔥 Partida Clasificatoria: A humillarilos mi pecosita",
+            "🎭 Pickear héroes que casi nunca escogemos",
+            "🎨 Combinar skins contigo corazón, me gustas",
+            "⚡ Modo IA para calentar amor mio",
+            "💞 Dúo dinamico, te amo mi vida",
+            "🌙 Partida tranquila para reírnos y pasarla bien mi reina"
+        ];
+
+        function spinRoulette() {
+            const display = document.getElementById('roulette-result');
+            let vueltas = 0;
+            const interval = setInterval(() => {
+                const random = retosRuleta[Math.floor(Math.random() * retosRuleta.length)];
+                display.textContent = random;
+                vueltas++;
+                if (vueltas > 14) {
+                    clearInterval(interval);
+                    confetti({ particleCount: 40, spread: 60, origin: { y: 0.7 } });
+                }
+            }, 80);
+        }
+
+        function saveDuoNote() {
+            const input = document.getElementById('duo-note-input');
+            const text = input.value.trim();
+            if (!text) return;
+            localStorage.setItem('cronicas_duo_nota_mes3', text);
+            renderSavedNote(text);
+        }
+
+        function renderSavedNote(text) {
+            const preview = document.getElementById('saved-note-display');
+            if (text) {
+                preview.textContent = `📌 Nota guardada:\n${text}`;
+                preview.style.display = 'block';
+            }
+        }
+
+        const existingNote = localStorage.getItem('cronicas_duo_nota_mes3');
+        if (existingNote) {
+            document.getElementById('duo-note-input').value = existingNote;
+            renderSavedNote(existingNote);
+        }
+
+        function openChest() {
+            const msg = document.getElementById('reward-message');
+            msg.style.display = 'block';
+            confetti({ particleCount: 95, spread: 75, origin: { y: 0.7 } });
+        }
+
+        function selectMission(btn) {
+            document.querySelectorAll('.mission-btn').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+            document.getElementById('mission-feedback').textContent = `¡Misión elegida: "${btn.textContent}"! Mándale captura a Tonycito 💞`;
+        }
+
+        function downloadDuoTicket() {
+            const canvas = document.getElementById('ticket-canvas');
+            const ctx = canvas.getContext('2d');
+
+            const grad = ctx.createLinearGradient(0, 0, 800, 420);
+            grad.addColorStop(0, '#14182e');
+            grad.addColorStop(1, '#0b0d17');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 800, 420);
+
+            ctx.strokeStyle = '#ffd166';
+            ctx.lineWidth = 6;
+            ctx.strokeRect(18, 18, 764, 384);
+
+            ctx.setLineDash([10, 10]);
+            ctx.strokeStyle = 'rgba(76, 201, 240, 0.5)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(560, 25);
+            ctx.lineTo(560, 395);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            ctx.fillStyle = '#ffd166';
+            ctx.font = 'bold 20px sans-serif';
+            ctx.fillText('PASE DE BATALLA • TEMPORADA 3', 50, 75);
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 38px sans-serif';
+            ctx.fillText('3 MESES SIENDO DÚO', 50, 130);
+
+            ctx.fillStyle = '#ff758f';
+            ctx.font = 'bold 24px sans-serif';
+            ctx.fillText('🌙 Jazmín / Gabi (Usagi / Orihime)', 50, 195);
+
+            ctx.fillStyle = '#4cc9f0';
+            ctx.fillText('⚔️ Tonycito (Mamoru / Ichigo)', 50, 240);
+
+            ctx.fillStyle = '#ced4da';
+            ctx.font = '18px sans-serif';
+            ctx.fillText('Logro desbloqueado: Dúo Especial & Nueva Etapa Juntos', 50, 305);
+            ctx.fillText('Por muchas partidas y momentos más a tu lado 💞', 50, 340);
+
+            ctx.fillStyle = '#ffd166';
+            ctx.font = 'bold 46px sans-serif';
+            ctx.fillText('MVP', 625, 180);
+
+            ctx.fillStyle = '#4cc9f0';
+            ctx.font = 'bold 18px sans-serif';
+            ctx.fillText('DÚO OFICIAL', 615, 225);
+            ctx.fillText('#003', 650, 260);
+
+            const link = document.createElement('a');
+            link.download = 'Ticket_3_Meses_Duo_Gabi_Tonycito.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        }
+
+        const pCanvas = document.getElementById('particles-canvas');
+        const pCtx = pCanvas.getContext('2d');
+        let particles = [];
+
+        function resizeParticles() {
+            pCanvas.width = window.innerWidth;
+            pCanvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeParticles);
+        resizeParticles();
+
+        for (let i = 0; i < 45; i++) {
+            particles.push({
+                x: Math.random() * pCanvas.width,
+                y: Math.random() * pCanvas.height,
+                r: Math.random() * 2.5 + 1,
+                dx: (Math.random() - 0.5) * 0.4,
+                dy: -Math.random() * 0.6 - 0.2,
+                color: currentThemeColors[Math.floor(Math.random() * currentThemeColors.length)]
+            });
+        }
+
+        function animateParticles() {
+            pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+            particles.forEach(p => {
+                pCtx.beginPath();
+                pCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                pCtx.fillStyle = p.color;
+                pCtx.globalAlpha = 0.65;
+                pCtx.fill();
+
+                p.x += p.dx;
+                p.y += p.dy;
+
+                if (p.y < 0) {
+                    p.y = pCanvas.height;
+                    p.x = Math.random() * pCanvas.width;
+                }
+            });
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+    </script>
+</body>
+</html>
